@@ -51,14 +51,18 @@ const profileMerged = sample({
 sample({ clock: profileMerged, target: $profile });
 sample({ clock: profileMerged, target: saveProfileFx });
 
-const $targets = combine($profile, (profile): DailyTargets | null => {
-  if (!profile) {
-    return null;
-  }
-  return computeTargets(profile);
-});
+const $targets = combine(
+  $profile,
+  (profile): DailyTargets | null => {
+    if (!profile) {
+      return null;
+    }
+    return computeTargets(profile);
+  },
+  { skipVoid: false },
+);
 
-const $isOnboarded = $profile.map((p) => p !== null);
+const $isOnboarded = $profile.map((p) => p !== null, { skipVoid: false });
 
 export const profileStore = {
   $profile,

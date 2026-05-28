@@ -8,6 +8,7 @@ import { Card } from '@app/shared/ui';
 import { formatHumanDate } from '@app/shared/lib';
 import { dayStore } from '@app/entities/nutrition-day';
 import { DailySummary } from '@app/widgets/daily-summary';
+import { DailyMealsList } from '@app/widgets/daily-meals-list';
 import { ChatHistory } from '@app/widgets/chat-history';
 
 export default function DayScreen(): JSX.Element {
@@ -33,6 +34,7 @@ export default function DayScreen(): JSX.Element {
       </View>
 
       <DailySummary dayKey={dateKey} />
+      <DailyMealsList dayKey={dateKey} readOnly />
 
       <Card>
         <Text style={[styles.section, { color: colors.textPrimary }]}>История диалога</Text>

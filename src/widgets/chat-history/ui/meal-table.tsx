@@ -1,5 +1,6 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 import { JSX } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@app/shared/theme';
 import { BORDER_RADIUS } from '@app/shared/config';
@@ -8,14 +9,29 @@ import type { MealItem, DayTotals } from '@app/entities/nutrition-day';
 type MealTableProps = {
   meals: MealItem[];
   totalsDelta: DayTotals;
+  onRemove?: (mealIndex: number) => void;
 };
 
-export const MealTable = ({ meals, totalsDelta }: MealTableProps): JSX.Element | null => {
+export const MealTable = ({ meals, totalsDelta, onRemove }: MealTableProps): JSX.Element | null => {
   const { colors } = useTheme();
 
   if (meals.length === 0) {
     return null;
   }
+
+  const handleRemove = (mealIndex: number, name: string): void => {
+    if (!onRemove) {
+      return;
+    }
+    Alert.alert(
+      'Удалить блюдо?',
+      `«${name}» будет вычтено из дневных итогов.`,
+      [
+        { text: 'Отмена', style: 'cancel' },
+        { text: 'Удалить', style: 'destructive', onPress: () => onRemove(mealIndex) },
+      ],
+    );
+  };
 
   return (
     <View style={[styles.table, { borderColor: colors.border, backgroundColor: colors.bgSecondary }]}>
@@ -26,6 +42,7 @@ export const MealTable = ({ meals, totalsDelta }: MealTableProps): JSX.Element |
         <Text style={[styles.cellNum, styles.headerCell, { color: colors.textSecondary }]}>Б</Text>
         <Text style={[styles.cellNum, styles.headerCell, { color: colors.textSecondary }]}>Ж</Text>
         <Text style={[styles.cellNum, styles.headerCell, { color: colors.textSecondary }]}>У</Text>
+        {onRemove ? <View style={styles.cellAction} /> : null}
       </View>
       {meals.map((m, i) => (
         <View
@@ -44,6 +61,15 @@ export const MealTable = ({ meals, totalsDelta }: MealTableProps): JSX.Element |
           <Text style={[styles.cellNum, { color: colors.textPrimary }]}>{m.proteinG}</Text>
           <Text style={[styles.cellNum, { color: colors.textPrimary }]}>{m.fatG}</Text>
           <Text style={[styles.cellNum, { color: colors.textPrimary }]}>{m.carbsG}</Text>
+          {onRemove ? (
+            <Pressable
+              onPress={() => handleRemove(i, m.name)}
+              hitSlop={6}
+              style={styles.cellAction}
+            >
+              <Ionicons name="trash-outline" size={16} color={colors.danger} />
+            </Pressable>
+          ) : null}
         </View>
       ))}
       <View style={[styles.row, styles.totalsRow, { borderTopColor: colors.border }]}>
@@ -53,6 +79,7 @@ export const MealTable = ({ meals, totalsDelta }: MealTableProps): JSX.Element |
         <Text style={[styles.cellNum, styles.totalsCell, { color: colors.textPrimary }]}>{totalsDelta.proteinG}</Text>
         <Text style={[styles.cellNum, styles.totalsCell, { color: colors.textPrimary }]}>{totalsDelta.fatG}</Text>
         <Text style={[styles.cellNum, styles.totalsCell, { color: colors.textPrimary }]}>{totalsDelta.carbsG}</Text>
+        {onRemove ? <View style={styles.cellAction} /> : null}
       </View>
     </View>
   );
@@ -90,6 +117,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     textAlign: 'right',
+  },
+  cellAction: {
+    width: 28,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   headerCell: {
     fontWeight: '600',

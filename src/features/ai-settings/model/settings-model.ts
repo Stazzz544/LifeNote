@@ -26,7 +26,7 @@ const saveApiKeyFx = createEffect(async (apiKey: string): Promise<void> => {
 
 const $provider = createStore<AiProviderId>(DEFAULT_PROVIDER);
 const $apiKey = createStore<string>('');
-const $isConfigured = $apiKey.map((key) => key.trim().length > 0);
+const $isConfigured = $apiKey.map((key) => key.trim().length > 0, { skipVoid: false });
 
 const providerChanged = createEvent<AiProviderId>();
 const apiKeyChanged = createEvent<string>();

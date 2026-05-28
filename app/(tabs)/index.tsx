@@ -1,29 +1,47 @@
-import { ScrollView, StyleSheet, Text, View, KeyboardAvoidingView, Platform } from 'react-native';
-import { JSX } from 'react';
+import { ScrollView, StyleSheet, Text, View, Platform } from 'react-native';
+import { JSX, useRef, useEffect } from 'react';
 import { useUnit } from 'effector-react';
 
 import { useTheme } from '@app/shared/theme';
-import { todayKey, formatHumanDate } from '@app/shared/lib';
+import { todayKey, formatHumanDate, useKeyboardHeight } from '@app/shared/lib';
 import { profileStore } from '@app/entities/user-profile';
+import { dayStore } from '@app/entities/nutrition-day';
 import { DailySummary } from '@app/widgets/daily-summary';
+import { DailyMealsList } from '@app/widgets/daily-meals-list';
 import { ChatHistory } from '@app/widgets/chat-history';
 import { ChatInput } from '@app/features/nutrition-chat';
 
 export default function TodayScreen(): JSX.Element {
   const { colors } = useTheme();
-  const { profile } = useUnit({ profile: profileStore.$profile });
+  const { profile, days } = useUnit({
+    profile: profileStore.$profile,
+    days: dayStore.$days,
+  });
 
   const today = todayKey();
   const dateLine = formatHumanDate(today);
+  const scrollRef = useRef<ScrollView>(null);
+  const messagesCount = days[today]?.messages.length ?? 0;
+  const prevCountRef = useRef<number>(messagesCount);
+  const keyboardHeight = useKeyboardHeight();
+
+  useEffect(() => {
+    if (messagesCount > prevCountRef.current) {
+      const timer = setTimeout(() => {
+        scrollRef.current?.scrollToEnd({ animated: true });
+      }, 80);
+      prevCountRef.current = messagesCount;
+      return () => clearTimeout(timer);
+    }
+    prevCountRef.current = messagesCount;
+  }, [messagesCount]);
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.container, { backgroundColor: colors.bgPrimary }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
-    >
+    <View style={[styles.container, { backgroundColor: colors.bgPrimary }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -35,21 +53,41 @@ export default function TodayScreen(): JSX.Element {
         </View>
 
         <DailySummary dayKey={today} />
+        <DailyMealsList dayKey={today} />
         <ChatHistory dayKey={today} />
-        <ChatInput />
       </ScrollView>
-    </KeyboardAvoidingView>
+
+      <View
+        style={[
+          styles.inputBar,
+          {
+            borderTopColor: colors.border,
+            backgroundColor: colors.bgPrimary,
+            paddingBottom: keyboardHeight > 0 ? 12 : Platform.OS === 'ios' ? 20 : 12,
+            marginBottom: keyboardHeight,
+          },
+        ]}
+      >
+        <ChatInput />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scroll: {
+  scroll: { flex: 1 },
+  scrollContent: {
     padding: 16,
     gap: 16,
-    paddingBottom: 32,
+    paddingBottom: 24,
   },
   header: { gap: 4 },
   greeting: { fontSize: 22, fontWeight: '700' },
   date: { fontSize: 14, textTransform: 'capitalize' },
+  inputBar: {
+    borderTopWidth: 1,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+  },
 });
