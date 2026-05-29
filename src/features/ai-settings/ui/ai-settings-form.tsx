@@ -1,8 +1,9 @@
-import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { JSX } from 'react';
 import { useUnit } from 'effector-react';
+import { Ionicons } from '@expo/vector-icons';
 
-import { TextInput } from '@app/shared/ui';
+import { TextInput, Button } from '@app/shared/ui';
 import { useTheme } from '@app/shared/theme';
 import { BORDER_RADIUS } from '@app/shared/config';
 import { AI_PROVIDERS, PROVIDER_LIST, type AiProviderId } from '@app/shared/api';
@@ -23,11 +24,8 @@ export const AiSettingsForm = (): JSX.Element => {
   return (
     <View style={styles.container}>
       <Text style={[styles.label, { color: colors.textPrimary }]}>AI-провайдер</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.providersRow}
-      >
+
+      <View style={styles.providersColumn}>
         {PROVIDER_LIST.map((p) => {
           const active = p.id === provider;
           return (
@@ -35,17 +33,22 @@ export const AiSettingsForm = (): JSX.Element => {
               key={p.id}
               onPress={() => providerChanged(p.id as AiProviderId)}
               style={[
-                styles.chip,
+                styles.row,
                 {
-                  backgroundColor: active ? colors.primary : colors.bgSecondary,
+                  backgroundColor: active ? `${colors.primary}1a` : colors.bgSecondary,
                   borderColor: active ? colors.primary : colors.border,
                 },
               ]}
             >
+              <Ionicons
+                name={active ? 'radio-button-on' : 'radio-button-off'}
+                size={20}
+                color={active ? colors.primary : colors.textSecondary}
+              />
               <Text
                 style={[
-                  styles.chipText,
-                  { color: active ? colors.textInverse : colors.textPrimary },
+                  styles.rowText,
+                  { color: colors.textPrimary, fontWeight: active ? '700' : '500' },
                 ]}
               >
                 {p.name}
@@ -53,17 +56,25 @@ export const AiSettingsForm = (): JSX.Element => {
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
 
-      <TextInput
-        label="API-ключ"
-        value={apiKey}
-        onChangeText={apiKeyChanged}
-        placeholder="Вставьте ключ от провайдера"
-        autoCapitalize="none"
-        secureTextEntry
-        hint={currentProvider.apiKeyHint ?? `Модель: ${currentProvider.defaultModel}`}
-      />
+      <View style={styles.keyBlock}>
+        <Text style={[styles.label, { color: colors.textPrimary }]}>API-ключ</Text>
+        <TextInput
+          value={apiKey}
+          onChangeText={apiKeyChanged}
+          placeholder="Вставьте ключ от провайдера"
+          autoCapitalize="none"
+          hint={currentProvider.apiKeyHint ?? `Модель: ${currentProvider.defaultModel}`}
+        />
+        <Button
+          label="Очистить ключ"
+          variant="outline"
+          appearance="danger"
+          onPress={() => apiKeyChanged('')}
+          disabled={apiKey.length === 0}
+        />
+      </View>
     </View>
   );
 };
@@ -76,18 +87,23 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  providersRow: {
+  providersColumn: {
     gap: 8,
-    paddingRight: 8,
   },
-  chip: {
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 12,
     borderRadius: BORDER_RADIUS,
     borderWidth: 1,
   },
-  chipText: {
-    fontSize: 14,
-    fontWeight: '600',
+  rowText: {
+    fontSize: 15,
+  },
+  keyBlock: {
+    gap: 8,
+    marginTop: 4,
   },
 });

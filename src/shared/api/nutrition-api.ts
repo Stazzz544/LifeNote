@@ -12,6 +12,7 @@ import {
 import type {
   DayTotals,
   MealItem,
+  MealType,
   WeekSummaryItem,
 } from '@app/entities/nutrition-day';
 
@@ -99,6 +100,15 @@ const toNumber = (v: unknown): number => {
 
 const toString = (v: unknown): string => (typeof v === 'string' ? v : '');
 
+const VALID_MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other'];
+
+const toMealType = (v: unknown): MealType => {
+  if (typeof v === 'string' && (VALID_MEAL_TYPES as string[]).includes(v)) {
+    return v as MealType;
+  }
+  return 'other';
+};
+
 const parseLlmReply = (raw: string): NutritionLlmReply => {
   const jsonText = extractJsonObject(raw);
   let parsed: unknown;
@@ -117,6 +127,7 @@ const parseLlmReply = (raw: string): NutritionLlmReply => {
     const r = m as Record<string, unknown>;
     return {
       name: toString(r['name']) || 'Без названия',
+      mealType: toMealType(r['meal_type']),
       grams: toNumber(r['grams']),
       kcal: toNumber(r['kcal']),
       proteinG: toNumber(r['protein_g']),
@@ -153,7 +164,6 @@ export const sendNutritionApi = async (p: SendNutritionParams): Promise<Nutritio
     systemPrompt: NUTRITION_SYSTEM_PROMPT,
     userMessage,
     credentials: p.apiKey,
-    jsonMode: provider.supportsJsonMode,
   });
 
   const data = await apiClient.request<unknown>({

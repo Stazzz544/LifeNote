@@ -71,5 +71,5 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   cardTitle: { fontSize: 15, fontWeight: '700' },
-  cardHint: { fontSize: 13, lineHeight: 18 },
+  cardHint: { fontSize: 13, lineHeight: 20 },
 });

@@ -2,6 +2,18 @@ import type { DayKey } from '@app/shared/lib';
 
 export type { DayKey };
 
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
+
+export const MEAL_TYPE_LABELS: Record<MealType, string> = {
+  breakfast: 'Завтрак',
+  lunch: 'Обед',
+  dinner: 'Ужин',
+  snack: 'Перекус',
+  other: 'Другое',
+};
+
+export const MEAL_TYPE_ORDER: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other'];
+
 export type MealItem = {
   name: string;
   grams: number;
@@ -9,6 +21,7 @@ export type MealItem = {
   proteinG: number;
   fatG: number;
   carbsG: number;
+  mealType: MealType;
 };
 
 export type DayTotals = {
@@ -18,11 +31,14 @@ export type DayTotals = {
   carbsG: number;
 };
 
+export type UserMessageStatus = 'pending' | 'sent' | 'failed';
+
 export type UserMessage = {
   id: string;
   role: 'user';
   content: string;
   createdAt: string;
+  status?: UserMessageStatus;
 };
 
 export type AssistantMessage = {

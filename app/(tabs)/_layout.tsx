@@ -17,6 +17,7 @@ export default function TabsLayout(): JSX.Element {
           backgroundColor: colors.tabBarBg,
           borderTopColor: colors.border,
         },
+        tabBarHideOnKeyboard: true,
         headerStyle: { backgroundColor: colors.headerBg },
         headerTitleStyle: { fontWeight: '600', color: colors.textPrimary },
         headerRight: () => (

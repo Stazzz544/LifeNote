@@ -6,7 +6,6 @@ export type AiProviderConfig = {
   baseUrl: string;
   defaultModel: string;
   authStyle: 'bearer' | 'x-api-key' | 'none';
-  supportsJsonMode: boolean;
   apiKeyHint?: string;
   getAccessToken?: (credentials: string) => Promise<string>;
   formatRequest: (params: {
@@ -14,7 +13,6 @@ export type AiProviderConfig = {
     systemPrompt: string;
     userMessage: string;
     credentials?: string;
-    jsonMode?: boolean;
   }) => { path: string; body: Record<string, unknown>; headers: Record<string, string> };
   parseResponse: (data: unknown) => string;
 };
@@ -45,25 +43,17 @@ const formatOpenAiRequest = (params: {
   model: string;
   systemPrompt: string;
   userMessage: string;
-  jsonMode?: boolean;
-}): { path: string; body: Record<string, unknown>; headers: Record<string, string> } => {
-  const body: Record<string, unknown> = {
+}): { path: string; body: Record<string, unknown>; headers: Record<string, string> } => ({
+  path: '/v1/chat/completions',
+  body: {
     model: params.model,
     messages: [
       { role: 'system', content: params.systemPrompt },
       { role: 'user', content: params.userMessage },
     ],
-    temperature: 0.2,
-  };
-  if (params.jsonMode) {
-    body['response_format'] = { type: 'json_object' };
-  }
-  return {
-    path: '/v1/chat/completions',
-    body,
-    headers: {},
-  };
-};
+  },
+  headers: {},
+});
 
 const generateUuid = (): string =>
   'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -74,11 +64,10 @@ const generateUuid = (): string =>
 export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
   groq: {
     id: 'groq',
-    name: 'Groq (Llama 3.3 — рекомендуем)',
+    name: 'Groq',
     baseUrl: 'https://api.groq.com/openai',
     defaultModel: 'llama-3.3-70b-versatile',
     authStyle: 'bearer',
-    supportsJsonMode: true,
     apiKeyHint: 'Получите бесплатный ключ на console.groq.com/keys',
     formatRequest: formatOpenAiRequest,
     parseResponse: parseOpenAiResponse,
@@ -89,7 +78,6 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
     baseUrl: 'https://api.deepseek.com',
     defaultModel: 'deepseek-chat',
     authStyle: 'bearer',
-    supportsJsonMode: true,
     formatRequest: formatOpenAiRequest,
     parseResponse: parseOpenAiResponse,
   },
@@ -99,7 +87,6 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
     baseUrl: 'https://api.openai.com',
     defaultModel: 'gpt-4o-mini',
     authStyle: 'bearer',
-    supportsJsonMode: true,
     formatRequest: formatOpenAiRequest,
     parseResponse: parseOpenAiResponse,
   },
@@ -109,7 +96,6 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
     baseUrl: 'https://api.anthropic.com',
     defaultModel: 'claude-sonnet-4-5-20250929',
     authStyle: 'x-api-key',
-    supportsJsonMode: false,
     formatRequest: (params) => ({
       path: '/v1/messages',
       body: {
@@ -117,7 +103,6 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
         max_tokens: 2048,
         system: params.systemPrompt,
         messages: [{ role: 'user', content: params.userMessage }],
-        temperature: 0.2,
       },
       headers: { 'anthropic-version': '2023-06-01' },
     }),
@@ -129,7 +114,6 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
     baseUrl: 'https://gigachat.devices.sberbank.ru/api/v1',
     defaultModel: 'GigaChat',
     authStyle: 'bearer',
-    supportsJsonMode: false,
     apiKeyHint: 'Вставьте «Авторизационные данные» из личного кабинета developers.sber.ru/gigachat',
     getAccessToken: async (credentials: string): Promise<string> => {
       const response = await fetch('https://ngw.devices.sberbank.ru:9443/api/v2/oauth', {
@@ -162,7 +146,6 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
     baseUrl: 'https://llm.api.cloud.yandex.net',
     defaultModel: 'yandexgpt-lite',
     authStyle: 'none',
-    supportsJsonMode: false,
     apiKeyHint: 'Формат: api-ключ:id-каталога (оба значения из консоли console.yandex.cloud)',
     formatRequest: (params) => {
       const [apiKey = '', folderId = ''] = (params.credentials ?? '').split(':');
@@ -170,7 +153,7 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
         path: '/foundationModels/v1/completion',
         body: {
           modelUri: `gpt://${folderId}/yandexgpt-lite/latest`,
-          completionOptions: { stream: false, temperature: 0.2, maxTokens: '2000' },
+          completionOptions: { stream: false, maxTokens: '2000' },
           messages: [
             { role: 'system', text: params.systemPrompt },
             { role: 'user', text: params.userMessage },
@@ -189,7 +172,7 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
 export const DEFAULT_PROVIDER: AiProviderId = 'groq';
 
 export const PROVIDER_LIST: Array<{ id: AiProviderId; name: string }> = [
-  { id: 'groq', name: 'Groq (Llama 3.3 — рекомендуем)' },
+  { id: 'groq', name: 'Groq' },
   { id: 'deepseek', name: 'DeepSeek' },
   { id: 'openai', name: 'OpenAI (GPT)' },
   { id: 'anthropic', name: 'Anthropic (Claude)' },
